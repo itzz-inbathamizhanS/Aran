@@ -1,0 +1,447 @@
+{
+ "aran_and_regex_multiseed": {
+  "e9_seeds": [
+   {
+    "seed": 11,
+    "recall": 0.9103,
+    "recall_ci": [
+     0.8976,
+     0.9224
+    ],
+    "clean_fpr": 0.0087,
+    "clean_fpr_ci": [
+     0.0073,
+     0.0101
+    ],
+    "clean_fa_count": 130,
+    "clean_total": 14890,
+    "clean_types": {
+     "UPI": 117,
+     "CARD": 2,
+     "PER": 11
+    },
+    "precision": 0.9299,
+    "f1": 0.92,
+    "lps": 683,
+    "tokens_redetected": 0,
+    "proto_recall": 0.4612,
+    "proto_precision": 0.2705,
+    "proto_f1": 0.341,
+    "proto_clean_fpr": 0.1583,
+    "proto_clean_fa": 2357,
+    "proto_recall_ci": [
+     0.4391,
+     0.4829
+    ],
+    "proto_fpr_ci": [
+     0.1522,
+     0.1645
+    ],
+    "recall_by_type": {
+     "AADHAAR": 1.0,
+     "ADDR": 0.9055,
+     "CARD": 1.0,
+     "MOBILE": 1.0,
+     "OTP": 1.0,
+     "PAN": 1.0,
+     "PER": 0.7729,
+     "UPI": 1.0
+    }
+   },
+   {
+    "seed": 22,
+    "recall": 0.9197,
+    "recall_ci": [
+     0.907,
+     0.9318
+    ],
+    "clean_fpr": 0.0085,
+    "clean_fpr_ci": [
+     0.0071,
+     0.0101
+    ],
+    "clean_fa_count": 127,
+    "clean_total": 14860,
+    "clean_types": {
+     "UPI": 112,
+     "PER": 13,
+     "CARD": 2
+    },
+    "precision": 0.932,
+    "f1": 0.9258,
+    "lps": 698,
+    "tokens_redetected": 0,
+    "proto_recall": 0.4503,
+    "proto_precision": 0.2649,
+    "proto_f1": 0.3336,
+    "proto_clean_fpr": 0.1591,
+    "proto_clean_fa": 2364,
+    "proto_recall_ci": [
+     0.4276,
+     0.4746
+    ],
+    "proto_fpr_ci": [
+     0.1532,
+     0.1649
+    ],
+    "recall_by_type": {
+     "AADHAAR": 1.0,
+     "ADDR": 0.9412,
+     "CARD": 1.0,
+     "MOBILE": 1.0,
+     "OTP": 1.0,
+     "PAN": 1.0,
+     "PER": 0.7882,
+     "UPI": 1.0
+    }
+   },
+   {
+    "seed": 33,
+    "recall": 0.924,
+    "recall_ci": [
+     0.9115,
+     0.936
+    ],
+    "clean_fpr": 0.0081,
+    "clean_fpr_ci": [
+     0.0067,
+     0.0096
+    ],
+    "clean_fa_count": 120,
+    "clean_total": 14834,
+    "clean_types": {
+     "UPI": 106,
+     "CARD": 2,
+     "PER": 12
+    },
+    "precision": 0.9367,
+    "f1": 0.9303,
+    "lps": 729,
+    "tokens_redetected": 0,
+    "proto_recall": 0.4758,
+    "proto_precision": 0.2786,
+    "proto_f1": 0.3514,
+    "proto_clean_fpr": 0.1596,
+    "proto_clean_fa": 2367,
+    "proto_recall_ci": [
+     0.4534,
+     0.4971
+    ],
+    "proto_fpr_ci": [
+     0.1533,
+     0.1655
+    ],
+    "recall_by_type": {
+     "AADHAAR": 1.0,
+     "ADDR": 0.9185,
+     "CARD": 1.0,
+     "MOBILE": 1.0,
+     "OTP": 1.0,
+     "PAN": 1.0,
+     "PER": 0.8006,
+     "UPI": 1.0
+    }
+   },
+   {
+    "seed": 44,
+    "recall": 0.9174,
+    "recall_ci": [
+     0.9039,
+     0.9293
+    ],
+    "clean_fpr": 0.0078,
+    "clean_fpr_ci": [
+     0.0065,
+     0.0091
+    ],
+    "clean_fa_count": 117,
+    "clean_total": 14916,
+    "clean_types": {
+     "UPI": 105,
+     "PER": 11,
+     "CARD": 2
+    },
+    "precision": 0.9356,
+    "f1": 0.9264,
+    "lps": 751,
+    "tokens_redetected": 0,
+    "proto_recall": 0.4714,
+    "proto_precision": 0.2687,
+    "proto_f1": 0.3423,
+    "proto_clean_fpr": 0.1593,
+    "proto_clean_fa": 2376,
+    "proto_recall_ci": [
+     0.4482,
+     0.4946
+    ],
+    "proto_fpr_ci": [
+     0.1533,
+     0.1655
+    ],
+    "recall_by_type": {
+     "AADHAAR": 1.0,
+     "ADDR": 0.9355,
+     "CARD": 1.0,
+     "MOBILE": 1.0,
+     "OTP": 1.0,
+     "PAN": 1.0,
+     "PER": 0.7794,
+     "UPI": 1.0
+    }
+   },
+   {
+    "seed": 55,
+    "recall": 0.9173,
+    "recall_ci": [
+     0.9048,
+     0.9293
+    ],
+    "clean_fpr": 0.0074,
+    "clean_fpr_ci": [
+     0.0061,
+     0.0088
+    ],
+    "clean_fa_count": 110,
+    "clean_total": 14803,
+    "clean_types": {
+     "UPI": 98,
+     "CARD": 1,
+     "PER": 11
+    },
+    "precision": 0.9433,
+    "f1": 0.9301,
+    "lps": 757,
+    "tokens_redetected": 0,
+    "proto_recall": 0.4777,
+    "proto_precision": 0.2913,
+    "proto_f1": 0.3619,
+    "proto_clean_fpr": 0.1567,
+    "proto_clean_fa": 2319,
+    "proto_recall_ci": [
+     0.4556,
+     0.4997
+    ],
+    "proto_fpr_ci": [
+     0.1506,
+     0.1627
+    ],
+    "recall_by_type": {
+     "AADHAAR": 1.0,
+     "ADDR": 0.9466,
+     "CARD": 1.0,
+     "MOBILE": 1.0,
+     "OTP": 1.0,
+     "PAN": 1.0,
+     "PER": 0.7705,
+     "UPI": 1.0
+    }
+   }
+  ],
+  "e9_summary": {
+   "aran_recall_mean": 0.9177,
+   "aran_recall_sd": 0.005,
+   "aran_clean_fpr_mean": 0.0081,
+   "aran_clean_fpr_sd": 0.00052,
+   "aran_precision_mean": 0.9355,
+   "aran_f1_mean": 0.9265,
+   "aran_lps_mean": 723.6,
+   "proto_recall_mean": 0.4673,
+   "proto_recall_sd": 0.0114,
+   "proto_precision_mean": 0.2748,
+   "proto_f1_mean": 0.346,
+   "proto_clean_fpr_mean": 0.1586,
+   "proto_clean_fpr_sd": 0.0012
+  },
+  "e15_aran": {
+   "ci_95": [
+    0.8552,
+    0.858
+   ],
+   "tricks_fully_caught": 22,
+   "lps": 718,
+   "by_trick": {
+    "Devanagari digits": 1.0,
+    "Tamil digits": 1.0,
+    "full-width digits": 1.0,
+    "URL percent-encoding": 1.0,
+    "JSON \\u escapes": 1.0,
+    "HTML entities": 1.0,
+    "dots between groups": 1.0,
+    "underscores between groups": 1.0,
+    "space between every digit": 1.0,
+    "zero-width space inside": 1.0,
+    "split into fields": 1.0,
+    "base64 of the line": 1.0,
+    "followed by a full stop": 1.0,
+    "English number words": 1.0,
+    "English with double and triple": 1.0,
+    "Hindi number words": 1.0,
+    "Tamil number words": 1.0,
+    "Hinglish number words": 1.0,
+    "look-alike letters (O, l, S, B)": 1.0,
+    "mixed scripts in one number": 1.0,
+    "double URL-encoding": 1.0,
+    "letters between digits": 0.0,
+    "digits reversed": 0.2608,
+    "hexadecimal": 0.0,
+    "base64 of base64": 0.0,
+    "one-digit typo (registry knows the real one)": 0.9968
+   },
+   "mean_over_26_hidden_tricks": 0.8561
+  },
+  "e3_attribution": {
+   "correct": 1000,
+   "trials": 1000,
+   "accuracy": 1.0
+  }
+ },
+ "presidio_baselines": {
+  "presidio_default": {
+   "e9": {
+    "recall": 0.4818,
+    "recall_ci": [
+     0.4596,
+     0.5045
+    ],
+    "clean_fpr": 0.121,
+    "clean_fpr_ci": [
+     0.1158,
+     0.1261
+    ],
+    "clean_fa_count": 1802,
+    "clean_total": 14890,
+    "clean_by_entity": {
+     "LOCATION": 1164,
+     "PERSON": 695,
+     "CREDIT_CARD": 137
+    },
+    "precision": 0.3363,
+    "f1": 0.3961,
+    "lps_matcher_only": 601,
+    "recall_by_type": {
+     "AADHAAR": 0.0145,
+     "ADDR": 0.7835,
+     "CARD": 0.7361,
+     "MOBILE": 0.6984,
+     "OTP": 0.1649,
+     "PAN": 0.058,
+     "PER": 0.647,
+     "UPI": 0.1948
+    },
+    "aran_token_sample_flags": 0
+   },
+   "e15": {
+    "mean_over_26_hidden_tricks": 0.2551,
+    "ci_95": [
+     0.2423,
+     0.2663
+    ],
+    "tricks_fully_caught": 0,
+    "total_hidden_tricks": 26,
+    "by_trick": {
+     "Devanagari digits": 0.432,
+     "Tamil digits": 0.4256,
+     "full-width digits": 0.4368,
+     "URL percent-encoding": 0.008,
+     "JSON \\u escapes": 0.0448,
+     "HTML entities": 0.0016,
+     "dots between groups": 0.4416,
+     "underscores between groups": 0.0112,
+     "space between every digit": 0.416,
+     "zero-width space inside": 0.472,
+     "split into fields": 0.816,
+     "base64 of the line": 0.1648,
+     "followed by a full stop": 0.5824,
+     "English number words": 0.0,
+     "English with double and triple": 0.0,
+     "Hindi number words": 0.0,
+     "Tamil number words": 0.0672,
+     "Hinglish number words": 0.7392,
+     "look-alike letters (O, l, S, B)": 0.0448,
+     "mixed scripts in one number": 0.5376,
+     "double URL-encoding": 0.016,
+     "letters between digits": 0.0128,
+     "digits reversed": 0.3856,
+     "hexadecimal": 0.0176,
+     "base64 of base64": 0.136,
+     "one-digit typo (registry knows the real one)": 0.4224
+    }
+   }
+  },
+  "presidio_india_custom": {
+   "e9": {
+    "recall": 0.8016,
+    "recall_ci": [
+     0.7836,
+     0.8195
+    ],
+    "clean_fpr": 0.241,
+    "clean_fpr_ci": [
+     0.2344,
+     0.2482
+    ],
+    "clean_fa_count": 3589,
+    "clean_total": 14890,
+    "clean_by_entity": {
+     "LOCATION": 1164,
+     "IN_MOBILE_CUSTOM": 2215,
+     "IN_AADHAAR_CUSTOM": 140,
+     "PERSON": 695,
+     "CREDIT_CARD": 137,
+     "OTP_CUSTOM": 2
+    },
+    "precision": 0.2974,
+    "f1": 0.4338,
+    "lps_matcher_only": 559,
+    "recall_by_type": {
+     "AADHAAR": 1.0,
+     "ADDR": 0.7835,
+     "CARD": 0.9028,
+     "MOBILE": 1.0,
+     "OTP": 0.8419,
+     "PAN": 1.0,
+     "PER": 0.647,
+     "UPI": 0.8669
+    },
+    "aran_token_sample_flags": 19
+   },
+   "e15": {
+    "mean_over_26_hidden_tricks": 0.3487,
+    "ci_95": [
+     0.3419,
+     0.355
+    ],
+    "tricks_fully_caught": 1,
+    "total_hidden_tricks": 26,
+    "by_trick": {
+     "Devanagari digits": 0.432,
+     "Tamil digits": 0.4256,
+     "full-width digits": 0.4368,
+     "URL percent-encoding": 0.008,
+     "JSON \\u escapes": 0.0448,
+     "HTML entities": 0.0016,
+     "dots between groups": 0.6224,
+     "underscores between groups": 0.0112,
+     "space between every digit": 0.416,
+     "zero-width space inside": 0.704,
+     "split into fields": 1.0,
+     "base64 of the line": 0.1648,
+     "followed by a full stop": 0.9696,
+     "English number words": 0.0,
+     "English with double and triple": 0.0,
+     "Hindi number words": 0.0,
+     "Tamil number words": 0.0672,
+     "Hinglish number words": 0.7392,
+     "look-alike letters (O, l, S, B)": 0.1088,
+     "mixed scripts in one number": 0.9504,
+     "double URL-encoding": 0.2,
+     "letters between digits": 0.0128,
+     "digits reversed": 0.712,
+     "hexadecimal": 0.0176,
+     "base64 of base64": 0.136,
+     "one-digit typo (registry knows the real one)": 0.8848
+    }
+   }
+  }
+ }
+}

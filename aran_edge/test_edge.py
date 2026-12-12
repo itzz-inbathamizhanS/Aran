@@ -191,7 +191,7 @@ def post(client, route, body, **kw):
 def test_scope_and_public_key(alpha, world):
     assert "edge" in alpha["scopes"]
     pk = requests.get(f"{CLOUD_URL}/v1/edge/public-key", timeout=10).json()
-    assert pk["alg"] == "Ed25519" and len(pk["public_key"]) >= 40
+    assert pk["alg"] == "Ed25519+ML-DSA-65" and len(pk["public_key"]) >= 40
     assert requests.get(f"{CLOUD_URL}/v1/edge/config", timeout=10).status_code == 401
     protect_only = mint(world["admin"], "p", ["protect"])
     assert requests.get(f"{CLOUD_URL}/v1/edge/config", headers=H(protect_only), timeout=10).status_code == 403
@@ -202,7 +202,7 @@ def test_config_content_has_no_secrets(alpha, world):
     hook = requests.post(f"{CLOUD_URL}/v1/webhooks", headers=H(world["admin"]), json={"url": "https://example.com/h", "events": ["block"]}, timeout=10)
     secret = hook.json().get("secret", "") if hook.status_code == 201 else ""
     env = get_envelope(world["ekey"])
-    assert env["alg"] == "Ed25519" and env["signature"]
+    assert env["alg"] == "Ed25519+ML-DSA-65" and env["signature"] and env["pq_signature"]
     p = json.loads(env["payload"])
     assert p["tenant_id"] == alpha["tenant_id"] and p["edge_id"].startswith("edg_")
     assert 590 <= p["expires_at"] - p["issued_at"] <= 610

@@ -1,6 +1,6 @@
 """aran_cloud/edge_plane.py: the control plane for self-hosted data planes (aran_edge).
 
-An edge is a small proxy that runs inside a customer's network. It pulls its config from here, signed with Ed25519,
+An edge is a small proxy that runs inside a customer's network. It pulls its config from here, signed with Ed25519 + ML-DSA-65,
 cleans traffic with a core in the customer's own network, and reports only counts back.
 
 Endpoints (scope `edge` for the edge itself, `dashboard` to look):
@@ -59,7 +59,7 @@ _seed_cache: Optional[bytes] = None
 
 
 def signing_seed(conn) -> bytes:
-    """The Ed25519 seed: ARAN_EDGE_SIGNING_KEY (64 hex characters) or one made on first use and kept in the DB."""
+    """The hybrid edge signing seed: ARAN_EDGE_SIGNING_KEY (64 hex characters) or one made on first use and kept in the DB."""
     global _seed_cache
     env = os.environ.get("ARAN_EDGE_SIGNING_KEY", "").strip()
     if env:
@@ -170,7 +170,7 @@ def build_router(ctx) -> APIRouter:
             raw = fw_core.edge_public_raw(signing_seed(conn))
         finally:
             conn.close()
-        return {"alg": "Ed25519", "key_id": fw_core.key_fingerprint(raw), "public_key": base64.b64encode(raw).decode(),
+        return {"alg": fw_core.CONFIG_SIG_ALG, "key_id": fw_core.key_fingerprint(raw), "public_key": base64.b64encode(raw).decode(),
                 "note": "Pin this key in the edge (ARAN_EDGE_PUBLIC_KEY) so it never trusts a key it was not given."}
 
     @router.post("/v1/edge/register")

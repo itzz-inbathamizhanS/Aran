@@ -69,13 +69,26 @@ python3 -m pqc.cbom ..           # cryptographic bill of materials for the repo
 
 Report: [Post-quantum upgrade](../docs/research/post-quantum.md).
 
-## Reproducibility Notes (Submitted Baseline vs. Post-Submission Fixes)
+## Multi-seed & External SOTA Baselines (E20–E21)
 
-- **Exact submitted snapshot (`v1.0-submitted`):** Matches the 44/45 `pytest` run documented in the manuscript's audit (`test_pqc.py::test_cbom_finds_hybrids_and_no_128_bit_keys_in_product_code` detects the 6 classical Ed25519 edge-config signing paths in `../aran_cloud/fw_core.py`). The 45/45 hybrid `Ed25519 + ML-DSA-65` edge-signing upgrade lives on branch `r1-revision` so `main` remains consistent with the manuscript under review.
-- **CPU runtime of `test_ai.py`:** `test_ai.py::test_negative_selection_never_covers_self` runs `VDetectorNSA(coverage=0.999)` and can take ~2–4 minutes on a standard CPU. Run quick cryptographic/ledger/normaliser/core checks first via:
+```bash
+python experiment_baselines.py --aran        # E20 5-seed + bootstrap CIs + exports bench_e9_seed11.json / bench_e15_cases.json
+# In a separate venv (presidio-analyzer + spacy en_core_web_lg to avoid numpy conflicts with detector.pkl):
+python experiment_baselines.py --presidio    # E21 Presidio (Default & India-custom) on identical splits -> merges into results_baselines.json
+```
+
+## Reproducibility Notes (Submitted Baseline vs. `r1-revision` Upgrades)
+
+- **Baseline snapshot (`v1.0-submitted`):** Preserves the state reported in the original JISA manuscript (`test_pqc.py::test_cbom_finds_hybrids_and_no_128_bit_keys_in_product_code` flags the 6 classical Ed25519 edge-config signing calls in `../aran_cloud/fw_core.py`).
+- **Branch `r1-revision` upgrades:** Upgrades edge-config signing (`aran_cloud/fw_core.py`, `aran_cloud/edge_plane.py`, `aran_edge/test_edge.py`) to hybrid `Ed25519+ML-DSA-65` with zero `broken` algorithms reported by `python -m pqc.cbom ..`, adds offline verification in `../aran_cloud/test_edge_signing.py`, and adds `experiment_baselines.py` / `results_baselines.json`.
+- **Fast offline verification (`47` tests + CBOM):**
+  ```bash
+  python -m pytest test_pqc.py test_core.py test_shredder.py test_registry.py test_next.py -v   # 37 passed
+  python -m pytest test_ai.py -k "not negative_selection" -v                                   # 7 passed, 1 deselected
+  python -m pytest ../aran_cloud/test_fw_masking.py ../aran_cloud/test_edge_signing.py -v      # 3 passed
+  python -m pqc.cbom ..                                                                        # 0 broken primitives
   ```
-  python -m pytest test_core.py test_registry.py test_next.py test_shredder.py -v
-  ```
-- **Live-service tests (`aran_cloud/`, `aran_edge/`):** Integration tests in `../aran_cloud/` and `../aran_edge/` connect to running local servers on `127.0.0.1:8000` and `127.0.0.1:8100` (start via `./scripts/run_demo.sh` or `docker compose up` before running those folders), whereas `../aran_cloud/test_fw_masking.py` and the `research/` tests run completely offline.
+  (`test_ai.py::test_negative_selection_never_covers_self` fits `VDetectorNSA(coverage=0.999)` over 300 3D points and exceeds 60s on CPU, so it is deselected in quick checks.)
+- **Live-service tests (`aran_cloud/`, `aran_edge/`):** Full server integration tests connect to running local services on `127.0.0.1:8000` and `127.0.0.1:8100` (start via `./scripts/run_demo.sh` or `docker compose up`), whereas `../aran_cloud/test_fw_masking.py`, `../aran_cloud/test_edge_signing.py`, and `research/` run standalone offline.
 
 

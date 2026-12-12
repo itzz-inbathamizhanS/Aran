@@ -700,37 +700,63 @@ def key_fingerprint(public_raw: bytes) -> str:
     return hashlib.sha256(public_raw).hexdigest()[:16]
 
 
+CONFIG_SIG_ALG = "Ed25519+ML-DSA-65"
+_CONFIG_SIG_CTX = b"aran-edge-config-v2"
+_ED_PUB_LEN = 32
+_ML_PUB_LEN = 1952
+
+
+def _mldsa_key_from_seed(seed: bytes):
+    import hashlib
+    from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
+    ml_seed = hashlib.sha3_256(b"aran-edge-mldsa65-v1|" + seed).digest()
+    return MLDSA65PrivateKey.from_seed_bytes(ml_seed)
+
+
 def edge_public_raw(seed: bytes) -> bytes:
+    """Returns concatenated raw public key bytes: Ed25519 (32 B) || ML-DSA-65 (1952 B)."""
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    return Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes(
+    ed_raw = Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes(
         serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    ml_raw = _mldsa_key_from_seed(seed).public_key().public_bytes(
+        serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    return ed_raw + ml_raw
 
 
 def sign_config(seed: bytes, payload: dict) -> dict:
-    """Returns the envelope {"alg", "key_id", "payload" (JSON text), "signature" (base64)}."""
+    """Returns {"alg", "key_id", "payload" (JSON text), "signature" (Ed25519 b64), "pq_signature" (ML-DSA-65 b64)}."""
     import base64
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     text = canonical_json(payload)
-    sig = Ed25519PrivateKey.from_private_bytes(seed).sign(text.encode())
-    return {"alg": "Ed25519", "key_id": key_fingerprint(edge_public_raw(seed)), "payload": text,
-            "signature": base64.b64encode(sig).decode()}
+    msg = text.encode()
+    ed_sig = Ed25519PrivateKey.from_private_bytes(seed).sign(_CONFIG_SIG_CTX + b"|" + msg)
+    ml_sig = _mldsa_key_from_seed(seed).sign(msg, _CONFIG_SIG_CTX)
+    return {"alg": CONFIG_SIG_ALG, "key_id": key_fingerprint(edge_public_raw(seed)), "payload": text,
+            "signature": base64.b64encode(ed_sig).decode(),
+            "pq_signature": base64.b64encode(ml_sig).decode()}
 
 
 def verify_config(envelope: Any, public_raw: bytes, tenant_id: str, edge_id: Optional[str], current_version: int = 0,
                   current_digest: Optional[str] = None, now: Optional[float] = None) -> dict:
-    """Checks an envelope and returns its payload. Raises ConfigRejected for: a missing or bad signature, a payload
-    that is not valid, another tenant or edge, an expired config, a config issued in the future, a version older
-    than the one applied, or the same version with different content."""
+    """Checks an envelope (requiring both Ed25519 and ML-DSA-65 signatures) and returns its payload.
+    Raises ConfigRejected on missing/invalid/downgraded signatures or policy/replay violations."""
     import base64
     import time
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-    if not isinstance(envelope, dict) or not envelope.get("signature") or not isinstance(envelope.get("payload"), str):
+    from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PublicKey
+    if (not isinstance(envelope, dict) or not envelope.get("signature")
+            or not envelope.get("pq_signature") or not isinstance(envelope.get("payload"), str)):
         raise ConfigRejected("config is not signed")
+    if envelope.get("alg") != CONFIG_SIG_ALG or not isinstance(public_raw, (bytes, bytearray)) or len(public_raw) != _ED_PUB_LEN + _ML_PUB_LEN:
+        raise ConfigRejected("signature does not match hybrid policy")
     try:
-        sig = base64.b64decode(envelope["signature"], validate=True)
-        Ed25519PublicKey.from_public_bytes(public_raw).verify(sig, envelope["payload"].encode())
+        ed_sig = base64.b64decode(envelope["signature"], validate=True)
+        ml_sig = base64.b64decode(envelope["pq_signature"], validate=True)
+        msg = envelope["payload"].encode()
+        Ed25519PublicKey.from_public_bytes(bytes(public_raw[:_ED_PUB_LEN])).verify(ed_sig, _CONFIG_SIG_CTX + b"|" + msg)
+        MLDSA65PublicKey.from_public_bytes(bytes(public_raw[_ED_PUB_LEN:])).verify(ml_sig, msg, _CONFIG_SIG_CTX)
     except (InvalidSignature, ValueError, TypeError):
         raise ConfigRejected("signature does not match")
     try:

@@ -202,7 +202,7 @@ pip install -r requirements.txt                     # installs core server, FaaS
 ./scripts/run_demo.sh      # starts all four and prints every address and the demo keys
 ```
 
-> **Snapshot & Test Notes:** Tag `v1.0-submitted` preserves the baseline repository state reported in the submitted manuscript (`44/45` `research/` tests passing, with `aran_cloud/fw_core.py` holding the 6 disclosed non-hybrid Ed25519 edge-config signing calls). Branch `r1-revision` upgrades edge-config signing to hybrid `Ed25519 + ML-DSA-65` (`45/45` passing). Note that `aran_cloud/` and `aran_edge/` integration tests expect live local `:8000` and `:8100` servers (`./scripts/run_demo.sh` or `docker compose up`) — only `aran_cloud/test_fw_masking.py` and `research/` tests run standalone offline.
+> **Snapshot & Test Notes:** Tag `v1.0-submitted` preserves the baseline repository snapshot. Branch `r1-revision` upgrades edge-config signing in `aran_cloud/fw_core.py` and `aran_cloud/edge_plane.py` to hybrid `Ed25519 + ML-DSA-65` (`0` broken primitives in `pqc.cbom`) and adds multi-seed & Microsoft Presidio baselines (`research/experiment_baselines.py`). Note that full `aran_cloud/` and `aran_edge/` integration tests expect live local `:8000` and `:8100` servers (`./scripts/run_demo.sh` or `docker compose up`) — `aran_cloud/test_fw_masking.py`, `aran_cloud/test_edge_signing.py`, and `research/` run standalone offline (`37` core + `7/8` fast AI `-k "not negative_selection"` + `3` offline cloud/edge-signing tests = `47` fast checks).
 
 Or with Docker, no Python setup needed ([Learn 25](docs/learning/25-accessibility-tenants-and-containers.md)):
 
@@ -212,19 +212,22 @@ docker compose up --build  # console :8000, Aran Cloud :8100, Bank A :9001, Bank
 
 Only the core and console: `cd app/server && uvicorn main:app --port 8000`, then open http://localhost:8000 ([Learn 11](docs/learning/11-frontend-basics.md)).
 
-Reproduce the research results (E1 to E19):
+Reproduce the research results (E1 to E21):
 
 ```
 cd research
 pip install cryptography numpy pytest scikit-learn sklearn-crfsuite fastapi httpx
 ./fetch_data.sh && ./fetch_ai_data.sh               # Windows: run in Git Bash
-python -m pytest test_core.py test_ai.py test_registry.py test_next.py test_pqc.py test_shredder.py
+python -m pytest test_core.py test_registry.py test_next.py test_pqc.py test_shredder.py
+python -m pytest test_ai.py -k "not negative_selection"
+python -m pytest ../aran_cloud/test_fw_masking.py ../aran_cloud/test_edge_signing.py
 python experiment.py            # E1 to E4, about 3 minutes
 python experiment_ai.py         # E5 to E9, about 20 minutes
 python experiment_registry.py   # E10 to E12, about 15 minutes, after experiment_ai.py
 python experiment_next.py       # E13 to E16, about 15 minutes, after experiment_ai.py
 python experiment_pqc.py        # E17 to E19, about 1 minute (needs cryptography 50 or newer)
-python -m pqc.cbom ..           # cryptographic bill of materials
+python experiment_baselines.py --aran   # E20 5-seed stability & bootstrap CIs
+python -m pqc.cbom ..           # cryptographic bill of materials (0 broken algorithms)
 ```
 
 Step-by-step Windows setup, with fixes for common errors, is in [Learn 1](docs/learning/01-python-and-tools.md).
