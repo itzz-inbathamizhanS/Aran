@@ -296,6 +296,50 @@
   }
  },
  "presidio_baselines": {
+  "spacy_ner_lg": {
+   "e9": {
+    "recall": 0.3863,
+    "recall_ci": [
+     0.3652,
+     0.4095
+    ],
+    "clean_fpr": 0.1165,
+    "clean_fpr_ci": [
+     0.1114,
+     0.1215
+    ],
+    "clean_fa_count": 1734,
+    "clean_total": 14890,
+    "clean_by_entity": {
+     "GPE": 172,
+     "PERSON": 695,
+     "LOC": 914,
+     "FAC": 78
+    },
+    "precision": 0.2968,
+    "f1": 0.3357,
+    "lps": 444,
+    "recall_by_type": {
+     "AADHAAR": 0.0145,
+     "ADDR": 0.7835,
+     "CARD": 0.0139,
+     "MOBILE": 0.0159,
+     "OTP": 0.1649,
+     "PAN": 0.058,
+     "PER": 0.647,
+     "UPI": 0.1948
+    }
+   },
+   "e15": {
+    "mean_over_26_hidden_tricks": 0.0729,
+    "ci_95": [
+     0.0693,
+     0.0763
+    ],
+    "tricks_fully_caught": 0,
+    "total_hidden_tricks": 26
+   }
+  },
   "presidio_default": {
    "e9": {
     "recall": 0.4818,
@@ -317,7 +361,7 @@
     },
     "precision": 0.3363,
     "f1": 0.3961,
-    "lps_matcher_only": 601,
+    "lps_matcher_only": 375,
     "recall_by_type": {
      "AADHAAR": 0.0145,
      "ADDR": 0.7835,
@@ -392,7 +436,7 @@
     },
     "precision": 0.2974,
     "f1": 0.4338,
-    "lps_matcher_only": 559,
+    "lps_matcher_only": 307,
     "recall_by_type": {
      "AADHAAR": 1.0,
      "ADDR": 0.7835,
@@ -441,6 +485,149 @@
      "base64 of base64": 0.136,
      "one-digit typo (registry knows the real one)": 0.8848
     }
+   }
+  }
+ },
+ "e8_flow_baselines": {
+  "train_records": 1490,
+  "val_records": 452,
+  "test_records": 1284,
+  "attacks": 20,
+  "sweep": [
+   {
+    "self_radius": 0.02,
+    "detectors": 53,
+    "val_fpr": 0.0133,
+    "test_fpr": 0.0063,
+    "test_tpr": 1.0
+   },
+   {
+    "self_radius": 0.03,
+    "detectors": 54,
+    "val_fpr": 0.0066,
+    "test_fpr": 0.0055,
+    "test_tpr": 0.6
+   },
+   {
+    "self_radius": 0.05,
+    "detectors": 75,
+    "val_fpr": 0.0,
+    "test_fpr": 0.0024,
+    "test_tpr": 0.3
+   },
+   {
+    "self_radius": 0.08,
+    "detectors": 119,
+    "val_fpr": 0.0,
+    "test_fpr": 0.0008,
+    "test_tpr": 0.25
+   },
+   {
+    "self_radius": 0.12,
+    "detectors": 328,
+    "val_fpr": 0.0,
+    "test_fpr": 0.0,
+    "test_tpr": 0.25
+   }
+  ],
+  "chosen_self_radius": 0.02,
+  "detectors": 53,
+  "ais": {
+   "auroc": 0.996,
+   "fpr": 0.0063,
+   "tpr": 1.0,
+   "per_attack": {
+    "A1 bulk raw export at night": "1/1 records",
+    "A2 raw Aadhaar in LLM prompts": "3/3 records",
+    "A3 debug logs leaking raw OTP/UPI": "12/12 records",
+    "A4 new external sink": "1/1 records",
+    "A5 insider detokenisation spike": "2/2 records",
+    "A6 repeat of A1": "1/1 records"
+   }
+  },
+  "isolation_forest": {
+   "auroc": 0.9279,
+   "fpr": 0.0166,
+   "tpr": 0.2,
+   "per_attack": {
+    "A1 bulk raw export at night": "1/1 records",
+    "A2 raw Aadhaar in LLM prompts": "0/3 records",
+    "A3 debug logs leaking raw OTP/UPI": "0/12 records",
+    "A4 new external sink": "0/1 records",
+    "A5 insider detokenisation spike": "2/2 records",
+    "A6 repeat of A1": "1/1 records"
+   }
+  },
+  "local_outlier_factor": {
+   "auroc": 1.0,
+   "fpr": 0.0182,
+   "tpr": 1.0,
+   "per_attack": {
+    "A1 bulk raw export at night": "1/1 records",
+    "A2 raw Aadhaar in LLM prompts": "3/3 records",
+    "A3 debug logs leaking raw OTP/UPI": "12/12 records",
+    "A4 new external sink": "1/1 records",
+    "A5 insider detokenisation spike": "2/2 records",
+    "A6 repeat of A1": "1/1 records"
+   }
+  },
+  "one_class_svm": {
+   "auroc": 1.0,
+   "fpr": 0.0253,
+   "tpr": 1.0,
+   "per_attack": {
+    "A1 bulk raw export at night": "1/1 records",
+    "A2 raw Aadhaar in LLM prompts": "3/3 records",
+    "A3 debug logs leaking raw OTP/UPI": "12/12 records",
+    "A4 new external sink": "1/1 records",
+    "A5 insider detokenisation spike": "2/2 records",
+    "A6 repeat of A1": "1/1 records"
+   }
+  },
+  "static_rules": {
+   "fpr": 0.0,
+   "tpr": 0.9,
+   "per_attack": {
+    "A1 bulk raw export at night": "1/1 records",
+    "A2 raw Aadhaar in LLM prompts": "3/3 records",
+    "A3 debug logs leaking raw OTP/UPI": "12/12 records",
+    "A4 new external sink": "1/1 records",
+    "A5 insider detokenisation spike": "0/2 records",
+    "A6 repeat of A1": "1/1 records"
+   }
+  },
+  "immune_memory": {
+   "a6_score_before": 0.3742,
+   "a6_score_after_confirming_a1": 0.7094,
+   "memory_detectors": 11
+  },
+  "self_tolerance": {
+   "false_alarms_marked": 2,
+   "later_fpr_before": 0.0095,
+   "later_fpr_after": 0.0095,
+   "later_attacks_still_caught": "3/3"
+  },
+  "bgl_real_logs": {
+   "test_lines": 1000,
+   "test_alerts": 47,
+   "chosen_self_radius": 0.02,
+   "normal_test_lines_with_unseen_template": 657,
+   "ais": {
+    "auroc": 0.3404,
+    "precision": 0.0651,
+    "recall": 1.0,
+    "f1": 0.1222
+   },
+   "isolation_forest": {
+    "auroc": 0.6074,
+    "precision": 0.1548,
+    "recall": 0.5106,
+    "f1": 0.2376
+   },
+   "severity_rule": {
+    "precision": 0.3481,
+    "recall": 1.0,
+    "f1": 0.5165
    }
   }
  }

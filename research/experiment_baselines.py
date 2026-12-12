@@ -498,7 +498,96 @@ def run_presidio():
         print(f"[{name} E15] mean_removed={res['mean_over_26_hidden_tricks']:.4f} full_tricks={res['tricks_fully_caught']}/{n_tricks}", flush=True)
         return res
 
-    res_presidio = {}
+    def eval_spacy_standalone():
+        pii_labels = {"PERSON", "GPE", "LOC", "FAC"}
+        nlp = base_eng.nlp_engine.nlp["en"] if isinstance(base_eng.nlp_engine.nlp, dict) else base_eng.nlp_engine.nlp
+        t0 = time.time()
+        docs9 = list(nlp.pipe(e9_texts, batch_size=256))
+        dt = time.time() - t0
+        clean_fa_vec, ent_caught_vec, clean_by_ent = [], [], {}
+        by_type_c, by_type_t = {}, {}
+        for (_, text, plen, spans), doc in zip(lines, docs9):
+            hits = [(e.start_char, e.end_char, e.label_) for e in doc.ents if e.label_ in pii_labels]
+            if not spans:
+                clean_fa_vec.append(int(len(hits) > 0))
+                for _, _, lbl in hits:
+                    clean_by_ent[lbl] = clean_by_ent.get(lbl, 0) + 1
+            else:
+                for a, b, typ, val in spans:
+                    by_type_t[typ] = by_type_t.get(typ, 0) + 1
+                    ov = any(not (he <= a or hs >= b) for hs, he, _ in hits)
+                    ent_caught_vec.append(int(ov))
+                    by_type_c[typ] = by_type_c.get(typ, 0) + int(ov)
+        rec, fpr = float(np.mean(ent_caught_vec)), float(np.mean(clean_fa_vec))
+        tp, fp = int(sum(ent_caught_vec)), int(sum(clean_fa_vec))
+        prec = tp / max(1, tp + fp)
+        f1 = 2 * prec * rec / max(1e-9, prec + rec)
+        e9_res = dict(
+            recall=round(rec, 4),
+            recall_ci=bootstrap_ci(ent_caught_vec),
+            clean_fpr=round(fpr, 4),
+            clean_fpr_ci=bootstrap_ci(clean_fa_vec),
+            clean_fa_count=fp,
+            clean_total=len(clean_fa_vec),
+            clean_by_entity=clean_by_ent,
+            precision=round(prec, 4),
+            f1=round(f1, 4),
+            lps=round(len(lines) / dt),
+            recall_by_type={k: round(by_type_c[k] / by_type_t[k], 4) for k in sorted(by_type_t)},
+        )
+
+        from firewall.normalise import canonical_view, collapse_separators, fix_lookalikes, recanonical, words_to_digits
+        def judge_digits_spacy(out_txt):
+            texts_j, frontier = [out_txt], [out_txt]
+            for _ in range(2):
+                nxt = []
+                for t in frontier:
+                    for m in re.finditer(r"[A-Za-z0-9+/_\-]{16,}={0,2}", t):
+                        s = m.group().rstrip("=")
+                        for dec in (base64.b64decode, base64.urlsafe_b64decode):
+                            try: nxt.append(dec(s + "=" * (-len(s) % 4)).decode("utf-8"))
+                            except Exception: pass
+                texts_j += nxt; frontier = nxt
+            acc = []
+            for t in texts_j:
+                v = fix_lookalikes(*words_to_digits(*recanonical(*canonical_view(t)), min_digits=4))
+                s = collapse_separators(*v)[0]
+                s = re.sub(r"0x[0-9a-fA-F]{6,}", lambda m: str(int(m.group(), 16)), s)
+                s = re.sub(r"(?<=\d)[a-j](?=\d)", "", s)
+                dig = re.sub(r"\D", "", s)
+                acc += [dig, "".join(reversed(dig))]
+            return " ".join(acc)
+
+        docs15 = list(nlp.pipe(e15_texts, batch_size=256))
+        idx15, trick_rates, caught_rows, total_rows = 0, {}, [], []
+        for entry in e15["cases"]:
+            caught = total = 0
+            c_vec, t_vec = [], []
+            for line, vals in entry["cases"]:
+                doc = docs15[idx15]; idx15 += 1
+                hits = sorted([(e.start_char, e.end_char, e.label_) for e in doc.ents if e.label_ in pii_labels], key=lambda h: (h[0], -(h[1] - h[0])))
+                out_p, pos = [], 0
+                for hs, he, lbl in hits:
+                    if hs < pos: continue
+                    out_p.append(line[pos:hs]); out_p.append(f"<{lbl}>"); pos = he
+                out_p.append(line[pos:])
+                dd = judge_digits_spacy("".join(out_p))
+                rc = sum(v not in dd for v in vals)
+                caught += rc; total += len(vals); c_vec.append(rc); t_vec.append(len(vals))
+            trick_rates[entry["trick"]] = round(caught / total, 4); caught_rows.append(c_vec); total_rows.append(t_vec)
+        c_mat, t_mat = np.asarray(caught_rows, float), np.asarray(total_rows, float)
+        rng = np.random.default_rng(42); idx_b = rng.integers(0, c_mat.shape[1], size=(1000, c_mat.shape[1]))
+        bm = np.mean(c_mat[:, idx_b].sum(axis=2) / t_mat[:, idx_b].sum(axis=2), axis=0)
+        e15_res = dict(
+            mean_over_26_hidden_tricks=round(float(np.mean(list(trick_rates.values()))), 4),
+            ci_95=[round(float(np.percentile(bm, 2.5)), 4), round(float(np.percentile(bm, 97.5)), 4)],
+            tricks_fully_caught=sum(v >= 0.99 for v in trick_rates.values()),
+            total_hidden_tricks=len(e15["cases"]),
+        )
+        print(f"[spacy_ner_lg E9] recall={rec:.4f} f1={f1:.4f} clean_FA={fp}/{len(clean_fa_vec)} E15={e15_res['mean_over_26_hidden_tricks']:.4f}", flush=True)
+        return dict(e9=e9_res, e15=e15_res)
+
+    res_presidio = {"spacy_ner_lg": eval_spacy_standalone()}
     for label, custom in (("presidio_default", False), ("presidio_india_custom", True)):
         eng, ents = build_engine(custom)
         res_presidio[label] = dict(
@@ -513,7 +602,7 @@ def run_presidio():
         combined["presidio_baselines"] = res_presidio
         with open(base_p, "w", encoding="utf-8") as fh:
             json.dump(combined, fh, indent=1, ensure_ascii=False)
-        print("Merged Presidio baselines into", base_p, flush=True)
+        print("Merged Presidio + spaCy baselines into", base_p, flush=True)
     else:
         out_p = os.path.join(HERE, "results_presidio.json")
         with open(out_p, "w", encoding="utf-8") as fh:
@@ -521,12 +610,29 @@ def run_presidio():
         print("Saved Presidio baselines to", out_p, flush=True)
 
 
+def run_e8_baselines():
+    import experiment_ai as X
+    X.e8()
+    e8_res = X.R["e8_immune"]
+    out_data = {}
+    if os.path.exists(OUT_JSON):
+        with open(OUT_JSON, encoding="utf-8") as fh:
+            out_data = json.load(fh)
+    out_data["e8_flow_baselines"] = e8_res
+    with open(OUT_JSON, "w", encoding="utf-8") as fh:
+        json.dump(out_data, fh, indent=1, ensure_ascii=False)
+    print("Saved E8 5-method baselines to", OUT_JSON, flush=True)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--aran", action="store_true")
     p.add_argument("--presidio", action="store_true")
+    p.add_argument("--e8", action="store_true")
     args = p.parse_args()
     if args.aran:
         run_aran_and_bootstrap()
+    if args.e8:
+        run_e8_baselines()
     if args.presidio:
         run_presidio()

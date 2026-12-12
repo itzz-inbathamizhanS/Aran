@@ -29,6 +29,8 @@ import time
 import numpy as np
 from sklearn.ensemble import IsolationForest
 from sklearn.metrics import brier_score_loss, roc_auc_score
+from sklearn.neighbors import LocalOutlierFactor
+from sklearn.svm import OneClassSVM
 
 import synth
 from ai import ner as nermod
@@ -272,6 +274,12 @@ def e8():
     iso = IsolationForest(random_state=0, contamination="auto").fit(Xtr)
     thr = np.quantile(-iso.score_samples(Xva), 0.98)  # same 2% validation false-alarm budget
     si = -iso.score_samples(X); pi = si > thr
+    lof = LocalOutlierFactor(n_neighbors=20, novelty=True).fit(Xtr)
+    thr_lof = np.quantile(-lof.score_samples(Xva), 0.98)
+    sl = -lof.score_samples(X); pl = sl > thr_lof
+    ocsvm = OneClassSVM(kernel="rbf", nu=0.02, gamma="scale").fit(Xtr)
+    thr_oc = np.quantile(-ocsvm.decision_function(Xva), 0.98)
+    so = -ocsvm.decision_function(X); po = so > thr_oc
     names = FlowFeaturizer.names
     rule = (X[:, names.index("raw_frac_z")] > 3) | (X[:, names.index("volume_z")] > 3) | (X[:, names.index("pair_novel")] > 0)
     res = dict(train_records=len(tr), val_records=len(va), test_records=len(T), attacks=int(y.sum()), sweep=sweep,
@@ -280,6 +288,10 @@ def e8():
                         per_attack=per_attack(p)),
                isolation_forest=dict(auroc=round(roc_auc_score(y, si), 4), fpr=round(float(pi[y == 0].mean()), 4),
                                      tpr=round(float(pi[y == 1].mean()), 4), per_attack=per_attack(pi)),
+               local_outlier_factor=dict(auroc=round(roc_auc_score(y, sl), 4), fpr=round(float(pl[y == 0].mean()), 4),
+                                         tpr=round(float(pl[y == 1].mean()), 4), per_attack=per_attack(pl)),
+               one_class_svm=dict(auroc=round(roc_auc_score(y, so), 4), fpr=round(float(po[y == 0].mean()), 4),
+                                  tpr=round(float(po[y == 1].mean()), 4), per_attack=per_attack(po)),
                static_rules=dict(fpr=round(float(rule[y == 0].mean()), 4), tpr=round(float(rule[y == 1].mean()), 4), per_attack=per_attack(rule)))
     # immune memory: score of the repeat attack (A6) before and after A1 is confirmed
     i1 = next(i for i, x in enumerate(T) if x["attack"] and x["attack"].startswith("A1"))
