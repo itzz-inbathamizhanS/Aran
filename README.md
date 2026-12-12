@@ -139,7 +139,7 @@ Most of Aran is symmetric (FF1 on AES, AES-256-GCM, HMAC, SHA-256 Merkle log) an
 | Erased values recovered after a (simulated) quantum break of X25519, from one recorded night of key backups (E17, 1,200 values) | 100% | 0% with X25519 + ML-KEM-768 sealing |
 | Erasure receipts a quantum attacker can forge | Yes (Ed25519) | No: Ed25519 + ML-DSA-65, both required, downgrade blocked |
 | FF1 key strength against Grover's algorithm (live console) | 64 bits | 128 bits (AES-256, checked on NIST FF1 samples 7 and 8) |
-| Quantum-broken algorithms without a post-quantum partner (CBOM, E19) | Ed25519, 3 uses | 0 |
+| Quantum-broken algorithms without a post-quantum partner (CBOM, E19) | Ed25519, 3 uses | 0 in core/`research/`; 6 in `aran_cloud/fw_core.py` (fixed on branch `r1-revision`) |
 | Receipt size / verifications per second (E18) | 904 B / 5,657 | 8,155 B / 1,930 |
 
 New finding: crypto-shredding (M5) only erases if the destroyed key never travelled under quantum-breakable key exchange; otherwise an attacker who recorded that traffic can un-erase the customer later. `python -m pqc.cbom` (from `research/`) writes a CycloneDX cryptographic bill of materials, which India's quantum-safe task force asks vendors for from 2027 to 2028.
@@ -189,7 +189,7 @@ Aran Cloud can also sit in the data path, so a bank changes a URL instead of its
 | Policies | Per identifier type: tokenise, mask, allow, alert or block. Every change is versioned, can be rolled back and is recorded in a hash-chained audit |
 | Webhooks and SIEM export | HMAC-signed alerts to the bank's own systems; `/v1/events/export` gives JSON or CEF |
 | AI gateway (`/v1/ai/...`) | Accepts the common chat API formats, so a bank changes only the base URL |
-| Edge data plane | `aran_edge/` pulls Ed25519-signed config from Cloud and keeps raw data inside the bank (RBI localisation) |
+| Edge data plane | `aran_edge/` pulls signed config from Cloud (`Ed25519` at `v1.0-submitted`; `Ed25519+ML-DSA-65` on branch `r1-revision`) and keeps raw data inside the bank (RBI localisation) |
 | Production base | Postgres option, two instances behind nginx with leases (`ha` compose profile), mTLS per route, `/status` page, monthly invoices |
 
 ## Run it
@@ -197,10 +197,12 @@ Aran Cloud can also sit in the data path, so a bank changes a URL instead of its
 All four services on your computer:
 
 ```
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r app/server/requirements.txt
+python -m venv .venv && source .venv/bin/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt                     # installs core server, FaaS/edge, and test dependencies
 ./scripts/run_demo.sh      # starts all four and prints every address and the demo keys
 ```
+
+> **Snapshot & Test Notes:** Tag `v1.0-submitted` preserves the baseline repository state reported in the submitted manuscript (`44/45` `research/` tests passing, with `aran_cloud/fw_core.py` holding the 6 disclosed non-hybrid Ed25519 edge-config signing calls). Branch `r1-revision` upgrades edge-config signing to hybrid `Ed25519 + ML-DSA-65` (`45/45` passing). Note that `aran_cloud/` and `aran_edge/` integration tests expect live local `:8000` and `:8100` servers (`./scripts/run_demo.sh` or `docker compose up`) — only `aran_cloud/test_fw_masking.py` and `research/` tests run standalone offline.
 
 Or with Docker, no Python setup needed ([Learn 25](docs/learning/25-accessibility-tenants-and-containers.md)):
 

@@ -69,3 +69,13 @@ python3 -m pqc.cbom ..           # cryptographic bill of materials for the repo
 
 Report: [Post-quantum upgrade](../docs/research/post-quantum.md).
 
+## Reproducibility Notes (Submitted Baseline vs. Post-Submission Fixes)
+
+- **Exact submitted snapshot (`v1.0-submitted`):** Matches the 44/45 `pytest` run documented in the manuscript's audit (`test_pqc.py::test_cbom_finds_hybrids_and_no_128_bit_keys_in_product_code` detects the 6 classical Ed25519 edge-config signing paths in `../aran_cloud/fw_core.py`). The 45/45 hybrid `Ed25519 + ML-DSA-65` edge-signing upgrade lives on branch `r1-revision` so `main` remains consistent with the manuscript under review.
+- **CPU runtime of `test_ai.py`:** `test_ai.py::test_negative_selection_never_covers_self` runs `VDetectorNSA(coverage=0.999)` and can take ~2–4 minutes on a standard CPU. Run quick cryptographic/ledger/normaliser/core checks first via:
+  ```
+  python -m pytest test_core.py test_registry.py test_next.py test_shredder.py -v
+  ```
+- **Live-service tests (`aran_cloud/`, `aran_edge/`):** Integration tests in `../aran_cloud/` and `../aran_edge/` connect to running local servers on `127.0.0.1:8000` and `127.0.0.1:8100` (start via `./scripts/run_demo.sh` or `docker compose up` before running those folders), whereas `../aran_cloud/test_fw_masking.py` and the `research/` tests run completely offline.
+
+
